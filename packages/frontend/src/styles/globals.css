@@ -1,0 +1,159 @@
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    background-color: #E9E3D6;
+    color: #33332B;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #D8D0BE; border-radius: 8px; border: 2px solid #ECE6D6; }
+  ::-webkit-scrollbar-thumb:hover { background: #CFC8B6; }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+@layer utilities {
+  .animation-delay-2000 { animation-delay: 2s; }
+  .animation-delay-4000 { animation-delay: 4s; }
+
+  /* Gradient text (kept for landing) */
+  .gradient-text     { @apply bg-gradient-to-r from-teal to-ocean bg-clip-text text-transparent; }
+  .gradient-text-lg  { @apply bg-gradient-to-r from-teal-600 to-ocean bg-clip-text text-transparent; }
+
+  /* ── Vault card ─────────────────────────────────────────── */
+  .vault-card {
+    background: #FCFAF5;
+    border: 1px solid #E7E0D0;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(40,34,18,0.04), 0 8px 22px -10px rgba(40,34,18,0.14);
+  }
+
+  /* ── Buttons ─────────────────────────────────────────────── */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #1B5E4B; color: #FCFAF5;
+    border-radius: 10px; padding: 11px 18px;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(27,94,75,0.30);
+    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+    border: none; font-family: inherit;
+  }
+  .btn-primary:hover { background: #164A3B; box-shadow: 0 4px 12px rgba(27,94,75,0.40); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #FCFAF5; border: 1px solid #E7E0D0;
+    color: #4A4A3F; border-radius: 10px; padding: 9px 16px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s; font-family: inherit;
+  }
+  .btn-secondary:hover { background: #F2EDE0; }
+  .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: transparent; color: #6B6A5E;
+    border-radius: 10px; padding: 8px 12px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s; border: none; font-family: inherit;
+  }
+  .btn-ghost:hover { background: #F2EDE0; color: #33332B; }
+
+  .btn-danger {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #FFF1F0; border: 1px solid #FFCDD2;
+    color: #c0392b; border-radius: 10px; padding: 8px 14px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s; font-family: inherit;
+  }
+  .btn-danger:hover { background: #FFE0DD; }
+
+  .btn-sm { padding: 6px 11px !important; font-size: 12px !important; }
+
+  /* ── Inputs ──────────────────────────────────────────────── */
+  .input {
+    width: 100%; background: #FCFAF5; border: 1px solid #E7E0D0;
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 16px; color: #1E1F1A; outline: none;
+    font-family: 'Hanken Grotesk', sans-serif;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input:focus { border-color: #1B5E4B; box-shadow: 0 0 0 3px rgba(27,94,75,0.12); }
+  .input::placeholder { color: #A8A595; }
+
+  .label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; font-weight: 600;
+    color: #A8A595; letter-spacing: 0.10em;
+    text-transform: uppercase; margin-bottom: 7px;
+  }
+
+  .select { @apply input; cursor: pointer; appearance: none; }
+
+  /* ── Cards ───────────────────────────────────────────────── */
+  .card { @apply vault-card; }
+  .card-hover { @apply vault-card cursor-pointer transition-all duration-200; }
+  .card-hover:hover { box-shadow: 0 4px 16px rgba(40,34,18,0.10), 0 1px 3px rgba(40,34,18,0.06); transform: translateY(-1px); }
+
+  /* Legacy aliases */
+  .glass      { @apply vault-card; }
+  .glass-hover { @apply card-hover; }
+
+  /* ── Badges ──────────────────────────────────────────────── */
+  .badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 9px; font-size: 10.5px; font-weight: 700; }
+  .badge-consultation { background: #E3EDE6; color: #164A3B; border: 1px solid #CDE2D2; }
+  .badge-prescription  { background: #EDE8F5; color: #5B4A8C; border: 1px solid #D6CEF2; }
+  .badge-lab_report    { background: #E3EDE6; color: #23795A; border: 1px solid #CDE2D2; }
+  .badge-scan          { background: #F4EAD6; color: #A86B2A; border: 1px solid #E7D6B2; }
+  .badge-other         { background: #ECE6D6; color: #6B6A5E; border: 1px solid #E7E0D0; }
+
+  /* ── Alerts ──────────────────────────────────────────────── */
+  .alert { border-radius: 10px; padding: 12px 14px; font-size: 13px; display: flex; align-items: flex-start; gap: 10px; }
+  .alert-error   { background: #FFF1F0; border: 1px solid #FFCDD2; color: #c0392b; }
+  .alert-success { background: #E3EDE6; border: 1px solid #CDE2D2; color: #164A3B; }
+  .alert-info    { background: #E3EEF5; border: 1px solid #B8D9EC; color: #1A5276; }
+  .alert-warning { background: #F4EAD6; border: 1px solid #E7D6B2; color: #A86B2A; }
+
+  /* ── Spinner ─────────────────────────────────────────────── */
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid #1B5E4B; border-top-color: transparent;
+    border-radius: 50%; animation: mv-spin 0.7s linear infinite;
+  }
+  @keyframes mv-spin { to { transform: rotate(360deg); } }
+
+  /* ── Section labels ──────────────────────────────────────── */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px; font-weight: 600;
+    letter-spacing: 0.16em; color: #A8A595;
+    text-transform: uppercase;
+  }
+
+  /* ── Tab bar ─────────────────────────────────────────────── */
+  .tab-bar { display: flex; gap: 2px; background: #ECE6D6; padding: 4px; border-radius: 10px; }
+  .tab-item { flex: 1; padding: 7px 14px; font-size: 12px; font-weight: 600; color: #A8A595; border-radius: 8px; transition: all 0.15s; text-align: center; cursor: pointer; }
+  .tab-item.active { background: #FCFAF5; color: #1B5E4B; box-shadow: 0 1px 3px rgba(40,34,18,0.08); }
+  .tab-item:not(.active):hover { color: #6B6A5E; }
+
+  /* ── Divider ─────────────────────────────────────────────── */
+  .divider { border-top: 1px solid #ECE6D6; margin: 20px 0; }
+
+  /* ── Shadow box (auth pages) ─────────────────────────────── */
+  .shadow-card    { box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04); }
+  .shadow-card-md { box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04); }
+  .shadow-card-lg { box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04); }
+  .shadow-glow-teal { box-shadow: 0 0 24px rgba(20,150,127,0.18); }
+
+  /* ── bg-snow for legacy auth pages ──────────────────────── */
+  .bg-snow { background-color: #E9E3D6 !important; }
+}

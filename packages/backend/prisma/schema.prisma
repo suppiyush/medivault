@@ -1,0 +1,179 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  profiles     Profile[] @relation("OwnedProfiles")
+}
+
+enum KeyWrapMethod {
+  PASSWORD_DERIVED
+  GUARDIAN_WRAPPED
+}
+
+model Profile {
+  id                          String         @id @default(uuid())
+  ownerUserId                 String?
+  owner                       User?          @relation("OwnedProfiles", fields: [ownerUserId], references: [id])
+  name                        String
+  dob                         DateTime?
+  height                      Float?         // cm
+  weight                      Float?         // kg
+  signupConditions            String?        @db.Text @map("signup_conditions") // JSON array of pre-existing conditions from signup
+
+  publicKey                   Bytes
+  encryptedPrivateKey         Bytes
+  privateKeyIV                Bytes
+  keyWrapMethod               KeyWrapMethod
+  keySalt                     Bytes?
+
+  recoveryEncryptedPrivateKey Bytes?
+  recoveryKeyIV               Bytes?
+
+  grantsAsGrantor             AccessGrant[]   @relation("GrantsAsGrantor") // people I let view me
+  grantsAsGrantee             AccessGrant[]   @relation("GrantsAsGrantee") // people whose records I can view
+  records                     MedicalRecord[] @relation("PatientRecords")
+  uploadedRecords             MedicalRecord[] @relation("UploadedRecords")
+  recordKeys                  RecordKey[]
+  conditions                  ConditionFlag[]
+  appointments                Appointment[]
+  vitalReadings               VitalReading[]
+  emergencyCard               EmergencyCard?
+  createdAt                   DateTime        @default(now())
+}
+
+enum AccessRole {
+  FULL // can view AND manage (upload/edit) the grantor's records
+  READ_ONLY // can only view
+}
+
+enum GrantStatus {
+  PENDING // requested, awaiting the grantor's approval
+  ACTIVE // approved — grantee can access the grantor's records
+}
+
+// A one-directional access grant: `grantee` may access `grantor`'s records.
+// Created when someone requests to add a person to their family; the grantor
+// (the record owner) must approve, since it's their data being shared.
+model AccessGrant {
+  id               String      @id @default(uuid())
+  grantorProfileId String // record owner being accessed
+  grantor          Profile     @relation("GrantsAsGrantor", fields: [grantorProfileId], references: [id])
+  granteeProfileId String // viewer who gains access
+  grantee          Profile     @relation("GrantsAsGrantee", fields: [granteeProfileId], references: [id])
+  role             AccessRole
+  relationship     String? // grantee's label for the grantor (FATHER, MOTHER, …)
+  status           GrantStatus @default(PENDING)
+  createdAt        DateTime    @default(now())
+
+  @@unique([grantorProfileId, granteeProfileId]) // one grant per direction per pair
+}
+
+model MedicalRecord {
+  id                  String              @id @default(uuid())
+  profileId           String
+  profile             Profile             @relation("PatientRecords", fields: [profileId], references: [id])
+  uploadedByProfileId String?
+  uploadedByProfile   Profile?            @relation("UploadedRecords", fields: [uploadedByProfileId], references: [id])
+  title               String? // user-given report name
+  recordType          String
+  recordDate          DateTime
+  doctorName          String?
+  fileName            String?
+  storageKey          String
+  iv                  Bytes
+  recordKeys          RecordKey[]
+  summary             AiReportSummary?
+  dietRecommendation  DietRecommendation?
+  vitals              VitalReading[]
+  createdAt           DateTime            @default(now())
+}
+
+model EmergencyCard {
+  id          String   @id @default(uuid())
+  profileId   String   @unique
+  profile     Profile  @relation(fields: [profileId], references: [id])
+  summary     String   @db.Text // plaintext — intentionally NOT encrypted
+  conditions  String?  @db.Text // JSON array of active conditions
+  medications String?  @db.Text // JSON array of current medications
+  bloodGroup  String? // e.g. "B+"
+  allergies   String?  @db.Text // JSON array of allergies
+  updatedAt   DateTime @updatedAt
+  generatedAt DateTime @default(now())
+}
+
+model RecordKey {
+  id         String        @id @default(uuid())
+  recordId   String
+  record     MedicalRecord @relation(fields: [recordId], references: [id])
+  profileId  String
+  profile    Profile       @relation(fields: [profileId], references: [id])
+  wrappedDek Bytes
+  createdAt  DateTime      @default(now())
+
+  @@unique([recordId, profileId])
+}
+
+model AiReportSummary {
+  id                      String        @id @default(uuid())
+  recordId                String        @unique
+  record                  MedicalRecord @relation(fields: [recordId], references: [id])
+  encryptedDoctorSummary  Bytes
+  encryptedPatientSummary Bytes
+  iv                      Bytes
+  generatedAt             DateTime      @default(now())
+}
+
+model DietRecommendation {
+  id                      String        @id @default(uuid())
+  recordId                String        @unique
+  record                  MedicalRecord @relation(fields: [recordId], references: [id])
+  encryptedRecommendation Bytes
+  iv                      Bytes
+  isStale                 Boolean       @default(false)
+  generatedAt             DateTime      @default(now())
+}
+
+model ConditionFlag {
+  id        String   @id @default(uuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id])
+  type      String
+  label     String
+  severity  String?
+  notedAt   DateTime @default(now())
+}
+
+model Appointment {
+  id          String   @id @default(uuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id])
+  doctorName  String
+  location    String?
+  scheduledAt DateTime
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model VitalReading {
+  id        String         @id @default(uuid())
+  profileId String
+  profile   Profile        @relation(fields: [profileId], references: [id])
+  recordId  String? // source report (AI-extracted), null for manual/seed
+  record    MedicalRecord? @relation(fields: [recordId], references: [id])
+  date      DateTime
+  metric    String
+  value     Float
+  unit      String?
+  createdAt DateTime       @default(now())
+}
